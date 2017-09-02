@@ -1,7 +1,8 @@
-# Welcome to the lxdops wiki!
+# Welcome to the lxdops 
 
-# Honeycomb - LXD management portal 
-COMING SOON .... 
+#### Honeycomb - LXD management portal
+
+##### _COMING SOON ..._
 
 # Features 
 . LXD container access over web (Enable/disable)
