@@ -1,7 +1,11 @@
-Welcome to the lxdops wiki!
+# Welcome to the lxdops wiki!
+
+# Honeycomb - LXD management portal 
+COMING SOON .... 
+
 # Features 
-1. LXD container access over web using SSH (Enable/disable)
-2. LXD port forwarding - it enables container to host port mappings (Add/remove/list).
+. LXD container access over web (Enable/disable)
+. LXD port forwarding - it enables container to host port mappings (Add/remove/list).
 
 # Prerequisites 
 1. The LXD host is up and running on ubuntu 16.04. 
@@ -9,12 +13,11 @@ Welcome to the lxdops wiki!
 3. Execute all scripts with root access. 
 
 # Example assumptions
-Let's assume, 
-1. LXD host - 192.168.1.91
-2. LXD container - centos701 
+. LXD host - *192.168.1.91*
+. LXD container - *centos701*
 
 ## Install lxdops dependencies 
-Clone repository and go to directory "scripts". Add executable permissions all scripts. 
+Clone repository and go to directory *scripts*. Add executable permissions all scripts. 
 ----
 # cd lxdops/scripts
 # chmod +x *.sh `
@@ -42,9 +45,11 @@ Usage :
              --contport <Container Port>
              --hostport <Host Port>
 ----
-**Example**   
-Let's add port mapping for container "centos701" which has ssh running on 22 port.    
-We will map this port to host port 3022.
+
+### Example
+
+Let's *add port mapping* for container *centos701* which has *ssh running on 22* port.    
+We will map this port to *host port 3022*.
 ----
 # ./cont_portmapper.sh --add --container centos701 --contport 22 --hostport 3022 --portdesc "centos701 ssh port"
 Container centos701 exists
@@ -54,10 +59,101 @@ Container centos701 is up
 SUCCESS:Port mapping added successfully
 ----
    
-It opens port on firewall as well. You can check firewall status as well,   
+It *opens port on firewall* as well. You can check firewall status as well,   
 ----
 # ufw status | grep 3022
 3022                       ALLOW       Anywhere
 3022 (v6)                  ALLOW       Anywhere (v6)
 ----
    
+If you try to add port mapping for same ports, it will give error message saying port is already in use.
+
+----
+# ./cont_portmapper.sh --add --container centos701 --contport 22 --hostport 3022
+Container centos701 exists
+Container centos701 is up
+ERROR:Host port is already in use
+ERROR: The script ./cont_portmapper.sh failed at exit 1
+----
+
+Let's see, *list of mapped ports or forwarded ports*,
+
+----
+# ./cont_portmapper.sh --list
+0.0.0.0 3022 172.16.2.185 22 "centos701 ssh port"
+----
+
+Let's *remove port mapping*, container port is *22* and host port is *3022*  
+
+----
+# ./cont_portmapper.sh --remove --container centos701 --contport 22 --hostport 3022
+Container centos701 exists
+Container centos701 is up
+
+Rule updated
+Rule updated (v6)
+SUCESS:Port mapping removed successfully
+----
+
+After removing port mapping, it *blocks port on firewall* as well. You can verify this, 
+
+----
+# ufw status | grep 3022
+3022                       DENY        Anywhere
+3022 (v6)                  DENY        Anywhere (v6)
+----
+
+## Access LXD container over web 
+
+Using *lxdops*, you can access container over web browser. First, we have to enable ssh server inside container.
+As of now, supported OS types are _centos_, _ubuntu_, _debian_, _alpine_.
+
+**Usage**
+----
+Usage:
+    # ./cont_installssh.sh --container <container> --osfamily <OSfamily>
+    Supported OS families - centos,ubuntu,debian,alpine 
+----
+
+**Example**
+Let's enable ssh server for container *centos701*.
+----
+# ./cont_installssh.sh --container centos701 --osfamily centos
+Container centos701 exists
+Container centos701 is up
+The script ./cont_installssh.sh is executed successfully
+----
+
+We *enabled ssh-server* inside container. It also set password for root user which *"LXD1234"*. You can change it. 
+
+Now, we will enable access to container over web browser.
+
+**Usage**
+----
+Usage:
+    To enable shell access over web browser
+         ./cont_shell.sh --enable --container <container> --hostport <host port>
+    To disable shell access over web browser
+         ./cont_shell.sh --disable --container <container>
+----
+
+**Example** 
+
+Let's *enable web based access* to container *centos701* over *host port 2022* 
+
+----
+# ./cont_shell.sh --enable --container centos701 --hostport 2022
+SUCCESS: Shell is enabled for centos701 on host port 2022
+The script ./cont_shell.sh is executed successfully
+----
+
+You can access container over web using url - https://192.168.1.91:2022 
+
+You can login to console using credentials _root/LXD1234_ 
+
+To *disable web based access* to container,
+----
+# ./cont_shell.sh --disable --container centos701 --hostport 2022
+SUCCESS: Shell is disabled for centos701
+The script ./cont_shell.sh is executed successfully
+----
