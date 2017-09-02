@@ -1,0 +1,63 @@
+Welcome to the lxdops wiki!
+# Features 
+1. LXD container access over web using SSH (Enable/disable)
+2. LXD port forwarding - it enables container to host port mappings (Add/remove/list).
+
+# Prerequisites 
+1. The LXD host is up and running on ubuntu 16.04. 
+2. You must have root access to it. 
+3. Execute all scripts with root access. 
+
+# Example assumptions
+Let's assume, 
+1. LXD host - 192.168.1.91
+2. LXD container - centos701 
+
+## Install lxdops dependencies 
+Clone repository and go to directory "scripts". Add executable permissions all scripts. 
+----
+# cd lxdops/scripts
+# chmod +x *.sh `
+----
+To install all dependencies required for lxdops scripts, execute   
+----
+./lxdops_deps.sh
+----
+## LXD Port forwarding    
+Add/Remove LXD Container Host port mappings   
+
+**Usage**     
+----
+Usage :
+     --list
+         To list all port mappings
+     --add
+         To add port mapping. This needs additional parameters as listed below,
+             --container <Container name>
+             --contport <Container Port>
+             --hostport <Host Port>
+     --remove
+         To remove port mapping. This needs additional parameters as listed below,
+             --container <Container name>
+             --contport <Container Port>
+             --hostport <Host Port>
+----
+**Example**   
+Let's add port mapping for container "centos701" which has ssh running on 22 port.    
+We will map this port to host port 3022.
+----
+# ./cont_portmapper.sh --add --container centos701 --contport 22 --hostport 3022 --portdesc "centos701 ssh port"
+Container centos701 exists
+Container centos701 is up
+./cont_portmapper.sh: connect: Connection refused
+./cont_portmapper.sh: line 130: /dev/tcp/localhost/3022: Connection refused
+SUCCESS:Port mapping added successfully
+----
+   
+It opens port on firewall as well. You can check firewall status as well,   
+----
+# ufw status | grep 3022
+3022                       ALLOW       Anywhere
+3022 (v6)                  ALLOW       Anywhere (v6)
+----
+   
