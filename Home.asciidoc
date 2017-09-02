@@ -39,6 +39,7 @@ Usage :
              --container <Container name>
              --contport <Container Port>
              --hostport <Host Port>
+             --portdesc "<Add port description>"
      --remove
          To remove port mapping. This needs additional parameters as listed below,
              --container <Container name>
